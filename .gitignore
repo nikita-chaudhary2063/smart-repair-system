@@ -52,6 +52,11 @@ coverage.xml
 .pytest_cache/
 cover/
 
+# SMART project
+Backend/venv/
+Backend/.env
+Frontend/.env
+
 # Translations
 *.mo
 *.pot
@@ -224,3 +229,5 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+.vscode/
