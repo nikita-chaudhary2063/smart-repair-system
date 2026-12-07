@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom";
 
-function ProtectedRoute({ children, requiredRole }) {
+function ProtectedRoute({ children, requiredRole, allowedRoles }) {
     const token = localStorage.getItem("token");
     const user = JSON.parse(localStorage.getItem("user") || "null");
 
@@ -9,8 +9,12 @@ function ProtectedRoute({ children, requiredRole }) {
         return <Navigate to="/login" replace />;
     }
 
-    // Check whether the user has the required role
+    // Support both requiredRole and allowedRoles
     if (requiredRole && user.role !== requiredRole) {
+        return <Navigate to="/dashboard" replace />;
+    }
+
+    if (allowedRoles && !allowedRoles.includes(user.role)) {
         return <Navigate to="/dashboard" replace />;
     }
 

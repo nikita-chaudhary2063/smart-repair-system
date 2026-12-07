@@ -1,15 +1,21 @@
+
 import { useNavigate, Link } from "react-router-dom";
 import { logoutUser } from "../services/api";
 
 function Dashboard() {
     const navigate = useNavigate();
-    const user = JSON.parse(localStorage.getItem("user") || "null");
+
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+    const username = user.username || "User";
+    const email = user.email || "Not provided";
+    const role = user.role || "USER";
 
     const handleLogout = async () => {
         try {
             await logoutUser();
         } catch (error) {
-            console.error(error);
+            console.error("Logout error:", error);
         } finally {
             localStorage.removeItem("token");
             localStorage.removeItem("user");
@@ -17,18 +23,12 @@ function Dashboard() {
         }
     };
 
-    if (!user) {
-        navigate("/login");
-        return null;
-    }
-
-    const role = user.role;
-
     return (
         <div className="dashboard-layout">
 
             {/* Sidebar */}
             <aside className="sidebar">
+
                 <h2>SMART Repair</h2>
 
                 <nav>
@@ -40,10 +40,12 @@ function Dashboard() {
                         Change Password
                     </Link>
 
-                    {/* Normal User Navigation */}
+                    {/* USER Navigation */}
                     {role === "USER" && (
                         <>
-                            <Link to="/repair-request">
+                            <h4>Customer Services</h4>
+
+                            <Link to="/repairs">
                                 Submit Repair Request
                             </Link>
 
@@ -51,35 +53,51 @@ function Dashboard() {
                                 My Repairs
                             </Link>
 
-                            <a href="#technicians">
+                            <Link to="/technicians">
                                 Find Technicians
-                            </a>
+                            </Link>
                         </>
                     )}
 
-                    {/* Technician Navigation */}
+                    {/* TECHNICIAN Navigation */}
                     {role === "TECHNICIAN" && (
                         <>
+                            <h4>Technician Services</h4>
+
                             <Link to="/technician/repairs">
                                 Available Repair Requests
                             </Link>
 
-                            <a href="#services">
+                            <Link to="/technician/assigned">
                                 My Services
-                            </a>
+                            </Link>
                         </>
                     )}
 
-                    {/* Administrator Navigation */}
+                    {/* ADMIN Navigation */}
                     {role === "ADMIN" && (
                         <>
+                            <h4>Administration</h4>
+
+                            <Link to="/admin/overview">
+                                System Overview
+                            </Link>
+
                             <Link to="/admin/users">
                                 Manage Users
                             </Link>
 
-                            <a href="#technicians">
+                            <Link to="/admin/technicians">
                                 Manage Technicians
-                            </a>
+                            </Link>
+
+                            <Link to="/admin/feedback">
+                                Customer Feedback
+                            </Link>
+
+                            <Link to="/admin/technician-performance">
+                                Technician Performance
+                            </Link>
                         </>
                     )}
                 </nav>
@@ -87,86 +105,204 @@ function Dashboard() {
                 <button onClick={handleLogout}>
                     Logout
                 </button>
+
             </aside>
 
             {/* Main Dashboard */}
             <main className="dashboard-main">
 
                 <header className="topbar">
-                    <h3>Dashboard</h3>
-
-                    <span>
-                        {user.username} | {role}
-                    </span>
+                    <h2>Dashboard</h2>
+                    <p>Welcome, {username}!</p>
                 </header>
 
                 <section className="welcome-section">
+
                     <h1>
-                        Welcome, {user.username}! 👋
+                        Welcome to SMART Repair & Maintenance System
                     </h1>
 
                     <p>
-                        Welcome to SMART Repair & Maintenance System.
-                        Manage your repair activities from here.
+                        Manage your repair and maintenance activities
+                        efficiently.
                     </p>
+
                 </section>
 
                 {/* Account Information */}
                 <section className="dashboard-cards">
 
                     <div className="dashboard-card">
-                        <h3>Account</h3>
-                        <p>{user.username}</p>
-                        <small>Your registered account</small>
+                        <h3>Account Information</h3>
+                        <p><strong>Username:</strong> {username}</p>
+                        <p><strong>Email:</strong> {email}</p>
+                        <p><strong>Role:</strong> {role}</p>
                     </div>
 
                     <div className="dashboard-card">
-                        <h3>Email</h3>
-                        <p>{user.email}</p>
-                        <small>Your registered email</small>
+                        <h3>Account Security</h3>
+                        <p>Keep your account secure.</p>
+
+                        <Link to="/change-password">
+                            Change Password
+                        </Link>
                     </div>
 
                     <div className="dashboard-card">
-                        <h3>Account Role</h3>
-                        <p>{role}</p>
-                        <small>Your access level</small>
+                        <h3>My Profile</h3>
+                        <p>View and update your account information.</p>
+
+                        <Link to="/profile">
+                            View Profile
+                        </Link>
                     </div>
 
                 </section>
 
-                {/* Role-Based Workspace */}
-                <section className="dashboard-info">
+                {/* USER Workspace */}
+                {role === "USER" && (
+                    <section className="dashboard-info">
 
-                    <h2>
-                        {role === "USER" && "User Workspace"}
-                        {role === "TECHNICIAN" && "Technician Workspace"}
-                        {role === "ADMIN" && "Administration Workspace"}
-                    </h2>
+                        <h2>Customer Workspace</h2>
 
-                    {role === "USER" && (
                         <p>
-                            You can submit technical problems, explore
-                            troubleshooting guidance and find technicians.
+                            Submit repair requests, track repair progress,
+                            and share feedback about completed services.
                         </p>
-                    )}
 
-                    {role === "TECHNICIAN" && (
+                        <div className="dashboard-cards">
+
+                            <div className="dashboard-card">
+                                <h3>Submit Repair Request</h3>
+                                <p>Report a device problem.</p>
+
+                                <Link to="/repairs">
+                                    Create Request
+                                </Link>
+                            </div>
+
+                            <div className="dashboard-card">
+                                <h3>My Repairs</h3>
+                                <p>Track your repair requests.</p>
+
+                                <Link to="/my-repairs">
+                                    View Repairs
+                                </Link>
+                            </div>
+
+                        </div>
+
+                    </section>
+                )}
+
+                {/* TECHNICIAN Workspace */}
+                {role === "TECHNICIAN" && (
+                    <section className="dashboard-info">
+
+                        <h2>Technician Workspace</h2>
+
                         <p>
-                            You can manage your technician profile and
-                            handle repair requests.
+                            Manage available repair requests and
+                            update the progress of assigned services.
                         </p>
-                    )}
 
-                    {role === "ADMIN" && (
+                        <div className="dashboard-cards">
+
+                            <div className="dashboard-card">
+                                <h3>Available Requests</h3>
+                                <p>View customer repair requests.</p>
+
+                                <Link to="/technician/repairs">
+                                    View Requests
+                                </Link>
+                            </div>
+
+                            <div className="dashboard-card">
+                                <h3>My Services</h3>
+                                <p>Manage your assigned repairs.</p>
+
+                                <Link to="/technician/assigned">
+                                    View Services
+                                </Link>
+                            </div>
+
+                        </div>
+
+                    </section>
+                )}
+
+                {/* ADMIN Workspace */}
+                {role === "ADMIN" && (
+                    <section className="dashboard-info">
+
+                        <h2>Administrator Workspace</h2>
+
                         <p>
-                            You can manage registered users and technician
-                            accounts from here.
+                            Monitor system statistics, manage users and
+                            technicians, review customer feedback, and
+                            monitor technician performance.
                         </p>
-                    )}
 
-                </section>
+                        <div className="dashboard-cards">
+
+                            <div className="dashboard-card">
+                                <h3>System Overview</h3>
+                                <p>
+                                    Monitor total users, technicians,
+                                    repairs, and customer satisfaction.
+                                </p>
+
+                                <Link to="/admin/overview">
+                                    View System Overview
+                                </Link>
+                            </div>
+
+                            <div className="dashboard-card">
+                                <h3>Manage Users</h3>
+                                <p>View and manage system users.</p>
+
+                                <Link to="/admin/users">
+                                    Manage Users
+                                </Link>
+                            </div>
+
+                            <div className="dashboard-card">
+                                <h3>Manage Technicians</h3>
+                                <p>Manage technician accounts.</p>
+
+                                <Link to="/admin/technicians">
+                                    Manage Technicians
+                                </Link>
+                            </div>
+
+                            <div className="dashboard-card">
+                                <h3>Customer Feedback</h3>
+                                <p>Review customer ratings and comments.</p>
+
+                                <Link to="/admin/feedback">
+                                    View Customer Feedback
+                                </Link>
+                            </div>
+
+                            <div className="dashboard-card">
+                                <h3>Technician Performance</h3>
+                                <p>
+                                    Monitor technician ratings and
+                                    customer satisfaction.
+                                </p>
+
+                                <Link to="/admin/technician-performance">
+                                    View Performance
+                                </Link>
+                            </div>
+
+                        </div>
+
+                    </section>
+                )}
 
             </main>
+
         </div>
     );
 }

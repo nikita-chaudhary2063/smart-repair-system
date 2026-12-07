@@ -131,3 +131,177 @@ export const getAvailableRepairs = async () => {
 
     return data;
 };
+export const acceptRepairRequest = async (repairId) => {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+        `http://127.0.0.1:8000/api/repairs/technician/accept/${repairId}/`,
+        {
+            method: "POST",
+            headers: {
+                Authorization: `Token ${token}`,
+                "Content-Type": "application/json",
+            },
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || "Unable to accept repair request."
+        );
+    }
+
+    return data;
+};
+export const getAssignedRepairs = async () => {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+        "http://127.0.0.1:8000/api/repairs/technician/assigned/",
+        {
+            headers: {
+                Authorization: `Token ${token}`,
+            },
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || "Unable to fetch assigned repairs."
+        );
+    }
+
+    return data;
+};
+export const updateRepairStatus = async (repairId, newStatus) => {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+        `http://127.0.0.1:8000/api/repairs/technician/${repairId}/status/`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Token ${token}`,
+            },
+            body: JSON.stringify({
+                status: newStatus,
+            }),
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || "Unable to update repair status."
+        );
+    }
+
+    return data;
+};
+export const submitRepairFeedback = async (feedbackData) => {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+        "http://127.0.0.1:8000/api/repairs/feedback/",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Token ${token}`,
+            },
+            body: JSON.stringify(feedbackData),
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            Object.values(data).flat().join(" ") ||
+            "Unable to submit feedback."
+        );
+    }
+
+    return data;
+};
+export const getAllFeedback = async () => {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+        "http://127.0.0.1:8000/api/repairs/admin/feedback/",
+        {
+            method: "GET",
+            headers: {
+                Authorization: `Token ${token}`,
+                "Content-Type": "application/json",
+            },
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            Object.values(data).flat().join(" ") ||
+            "Unable to fetch feedback."
+        );
+    }
+
+    return data;
+};
+export const getTechnicianPerformance = async () => {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+        "http://127.0.0.1:8000/api/repairs/admin/technician-performance/",
+        {
+            method: "GET",
+            headers: {
+                Authorization: `Token ${token}`,
+                "Content-Type": "application/json",
+            },
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            Object.values(data).flat().join(" ") ||
+            "Unable to fetch technician performance."
+        );
+    }
+
+    return data;
+};
+export const getAdminDashboardStats = async () => {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+        "http://127.0.0.1:8000/api/repairs/admin/dashboard-stats/",
+        {
+            method: "GET",
+            headers: {
+                Authorization: `Token ${token}`,
+                "Content-Type": "application/json",
+            },
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            Object.values(data).flat().join(" ") ||
+            "Unable to fetch dashboard statistics."
+        );
+    }
+
+    return data;
+};

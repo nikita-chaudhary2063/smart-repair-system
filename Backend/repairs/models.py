@@ -60,3 +60,31 @@ class RepairRequest(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.user.username}"
+class RepairFeedback(models.Model):
+
+    repair = models.OneToOneField(
+        RepairRequest,
+        on_delete=models.CASCADE,
+        related_name="feedback"
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="submitted_feedback"
+    )
+
+    technician = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="received_feedback"
+    )
+
+    rating = models.PositiveSmallIntegerField()
+
+    comment = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.rating}/5"

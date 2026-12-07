@@ -10,6 +10,11 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import RepairRequest from "./pages/RepairRequest";
 import MyRepairs from "./pages/MyRepairs";
 import TechnicianRepairs from "./pages/TechnicianRepairs";
+import MyAssignedRepairs from "./pages/MyAssignedRepairs";
+import AdminFeedback from "./pages/AdminFeedback";
+import TechnicianPerformance from "./pages/TechnicianPerformance";
+import AdminOverview from "./pages/AdminOverview";
+
 
 function App() {
     return (
@@ -39,6 +44,30 @@ function App() {
         </ProtectedRoute>
     }
 />
+<Route
+    path="/technician/my-repairs"
+    element={
+        <ProtectedRoute requiredRole="TECHNICIAN">
+            <MyAssignedRepairs />
+        </ProtectedRoute>
+    }
+/>
+<Route
+    path="/admin/feedback"
+    element={
+        <ProtectedRoute allowedRoles={["ADMIN"]}>
+            <AdminFeedback />
+        </ProtectedRoute>
+    }
+/>
+<Route
+    path="/admin/overview"
+    element={
+        <ProtectedRoute allowedRoles={["ADMIN"]}>
+            <AdminOverview />
+        </ProtectedRoute>
+    }
+/>
                 <Route path="/" element={<Navigate to="/login" />} />
 
                 <Route path="/login" element={<Login />} />
@@ -62,7 +91,14 @@ function App() {
                         </ProtectedRoute>
                     }
                 />
-
+<Route
+    path="/admin/technician-performance"
+    element={
+        <ProtectedRoute allowedRoles={["ADMIN"]}>
+            <TechnicianPerformance />
+        </ProtectedRoute>
+    }
+/>
                 <Route
                     path="/change-password"
                     element={
